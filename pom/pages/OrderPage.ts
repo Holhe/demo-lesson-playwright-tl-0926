@@ -1,11 +1,9 @@
 import { Locator, Page } from '@playwright/test'
+import { AuthorizedPage } from './AuthorizedPage'
 import { Button } from '../atoms/Button'
 import { Input } from '../atoms/Input'
 
-export class OrderPage {
-  readonly page: Page
-  readonly statusButton: Button
-  readonly logoutButton: Button
+export class OrderPage extends AuthorizedPage {
   readonly usernameField: Input
   readonly phoneField: Input
   readonly commentField: Input
@@ -13,11 +11,11 @@ export class OrderPage {
   readonly usernameError: Locator
   readonly phoneError: Locator
   readonly orderCreatedPopup: Locator
+  readonly trackingCodeText: Locator
+  readonly closePopupButton: Button
 
   constructor(page: Page) {
-    this.page = page
-    this.statusButton = new Button(page, 'openStatusPopup-button')//page.getByTestId('openStatusPopup-button')
-    this.logoutButton = new Button(page, 'logout-button')
+    super(page)
     this.usernameField = new Input(page, 'username-input')
     this.phoneField = new Input(page, 'phone-input')
     this.commentField = new Input(page, 'comment-input')
@@ -25,6 +23,8 @@ export class OrderPage {
     this.usernameError = page.getByTestId('username-input-error')
     this.phoneError = page.getByTestId('phone-input-error')
     this.orderCreatedPopup = page.getByTestId('orderSuccessfullyCreated-popup')
+    this.trackingCodeText = this.orderCreatedPopup.locator('span.notification-popup__text')
+    this.closePopupButton = new Button(page, 'orderSuccessfullyCreated-popup-ok-button')
   }
 
   async createOrder(name: string, phone: string, comment: string): Promise<void> {
@@ -32,5 +32,10 @@ export class OrderPage {
     await this.phoneField.fill(phone)
     await this.commentField.fill(comment)
     await this.createOrderButton.click()
+  }
+
+  async getOrderId(): Promise<number> {
+    const text = await this.trackingCodeText.innerText()
+    return Number(text.split(':')[1].trim())
   }
 }

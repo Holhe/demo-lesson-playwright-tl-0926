@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test'
 import { LoginPage } from '../../pom/pages/LoginPage'
 import { OrderPage } from '../../pom/pages/OrderPage'
+import { OrderNotFoundPage } from '../../pom/pages/OrderNotFoundPage'
+import { OrderFoundPage } from '../../pom/pages/OrderFoundPage'
 import { faker } from '@faker-js/faker/locale/en'
 import { PASSWORD, USERNAME } from '../../config/env-data'
 
@@ -53,4 +55,43 @@ test('login and logout', async ({ page }) => {
   await orderPage.logoutButton.click()
   await expect(page).toHaveURL(/signin/)
   await loginPage.signInButton.checkVisible()
+})
+
+test('footer elements are visible on login page', async ({}) => {
+  await loginPage.languageEnButton.checkVisible()
+  await loginPage.languageRuButton.checkVisible()
+  await loginPage.languageEtButton.checkVisible()
+  await expect(loginPage.privacyPolicyLink).toBeVisible()
+  await expect(loginPage.cookiePolicyLink).toBeVisible()
+  await expect(loginPage.termsOfServiceLink).toBeVisible()
+})
+
+test('footer elements are visible on order page', async ({}) => {
+  await loginPage.signIn(USERNAME, PASSWORD)
+  await orderPage.createOrderButton.checkVisible()
+  await orderPage.languageEnButton.checkVisible()
+  await orderPage.languageRuButton.checkVisible()
+  await orderPage.languageEtButton.checkVisible()
+  await expect(orderPage.privacyPolicyLink).toBeVisible()
+  await expect(orderPage.cookiePolicyLink).toBeVisible()
+  await expect(orderPage.termsOfServiceLink).toBeVisible()
+})
+
+test('login and search not existing order', async ({ page }) => {
+  const orderNotFoundPage = new OrderNotFoundPage(page)
+  await loginPage.signIn(USERNAME, PASSWORD)
+  await orderPage.searchOrder(0)
+  await expect(orderNotFoundPage.notFoundTitle).toBeVisible()
+})
+
+test('login, create order and find it by id', async ({ page }) => {
+  const orderFoundPage = new OrderFoundPage(page)
+  await loginPage.signIn(USERNAME, PASSWORD)
+  await orderPage.createOrder('Test User', faker.string.numeric(8), 'test comment')
+  await expect(orderPage.trackingCodeText).toHaveText(/\d+/)
+  const orderId = await orderPage.getOrderId()
+  await orderPage.closePopupButton.click()
+  await orderPage.searchOrder(orderId)
+  await expect(orderFoundPage.customerName).toHaveText('Test User')
+  await expect(orderFoundPage.comment).toHaveText('test comment')
 })
