@@ -1,21 +1,22 @@
 import { Locator, Page } from '@playwright/test'
-import { OrderPage } from './order-page'
 import { SERVICE_URL } from '../../config/env-data'
 import { Button } from '../atoms/Button'
+import { BasePage } from './BasePage'
 
-export class LoginPage {
-  readonly page: Page
+export class LoginPage extends BasePage {
   readonly url: string = SERVICE_URL
   readonly signInButton: Button
   readonly usernameField: Locator
   readonly passwordField: Locator
+  readonly authorizationErrorPopup: Locator
   // add more locators here
 
   constructor(page: Page) {
-    this.page = page
+    super(page)
     this.signInButton = new Button(page, 'signIn-button') // page.getByTestId('signIn-button')
     this.usernameField = page.getByTestId('username-input')
     this.passwordField = page.getByTestId('password-input')
+    this.authorizationErrorPopup = page.getByTestId('authorizationError-popup')
     // continue with the rest of the implementation below
   }
 
