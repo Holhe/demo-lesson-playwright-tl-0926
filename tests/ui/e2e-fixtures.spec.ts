@@ -1,6 +1,5 @@
 import { test, expect } from '../../fixtures/delivery.fixture'
 import { OrderFoundPage } from '../../pom/pages/OrderFoundPage'
-import { BASE_API, orderPath } from '../../config/env-data'
 import { faker } from '@faker-js/faker/locale/en'
 
 test('TL-23-1 authorized user opens order creation page', async ({ orderPage }) => {
@@ -27,24 +26,11 @@ test('TL-23-3 authorized user finds order created on backend', async ({
 })
 
 test('TL-23-4 authorized user sees order in mocked status DELIVERED', async ({
-  orderPage,
+  deliveredOrderPage,
   page,
 }) => {
-  await page.route(`${BASE_API}${orderPath}/*`, async (route) => {
-    await route.fulfill({
-      status: 200,
-      json: {
-        id: 1,
-        status: 'DELIVERED',
-        customerName: 'Mock User',
-        customerPhone: '12345678',
-        comment: 'mock comment',
-      },
-    })
-  })
-
   const orderFoundPage = new OrderFoundPage(page)
-  await orderPage.searchOrder(1)
+  await deliveredOrderPage.searchOrder(1)
   await expect(orderFoundPage.customerName).toHaveText('Mock User')
   await expect(page.getByTestId('status-DELIVERED-active')).toBeVisible()
 })
