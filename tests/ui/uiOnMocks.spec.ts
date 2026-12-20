@@ -26,7 +26,12 @@ async function signInWithMockedAuth(page: Page): Promise<OrderPage> {
   const loginPage = new LoginPage(page)
   await loginPage.open()
   await loginPage.signIn(faker.lorem.word(10), faker.lorem.word(10))
-  return new OrderPage(page)
+  const orderPage = new OrderPage(page)
+  // The login form and the order form share data-name="username-input".
+  // Wait until the order form is rendered, otherwise the next fill() can
+  // hit the login field that is still on the page.
+  await orderPage.createOrderButton.checkVisible()
+  return orderPage
 }
 
 async function mockGetOrder(page: Page, status: number, body: string): Promise<void> {
