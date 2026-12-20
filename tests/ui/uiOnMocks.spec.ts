@@ -83,3 +83,14 @@ test('TL-22-5 mocked server error 500 on order search', async ({ page }) => {
   await orderPage.searchOrder(openOrder.id)
   await expect(serverErrorPage.serverErrorTitle).toBeVisible()
 })
+
+test('TL-22-6 mocked find order with status DELIVERED', async ({ page }) => {
+  const deliveredOrder = { ...openOrder, status: 'DELIVERED', courierId: 7 }
+  const orderPage = await signInWithMockedAuth(page)
+  await mockGetOrder(page, 200, JSON.stringify(deliveredOrder))
+  const orderFoundPage = new OrderFoundPage(page)
+
+  await orderPage.searchOrder(deliveredOrder.id)
+  await expect(orderFoundPage.customerName).toHaveText(deliveredOrder.customerName)
+  await expect(page.getByTestId('status-DELIVERED-active')).toBeVisible()
+})
